@@ -6,7 +6,7 @@
 
 - `backend/`: FastAPI 기반 API 서버
 - `frontend/`: Vue 3 + Vite 기반 웹 콘솔
-- `supabase/`: Supabase SQL 스키마
+- `supabase/`: Supabase SQL 스키마 !
 
 ## 현재 방향
 
