@@ -1,45 +1,53 @@
-# Hybrid Ad Platform MVP
+# 하이브리드 광고 플랫폼
 
-Python(FastAPI) + Vue 3(Vite) based MVP for an integrated advertising, recommendation, and search platform.
+광고, 추천, 검색 기능을 하나의 흐름으로 운영할 수 있도록 만든 Python + Vue 기반 하이브리드 플랫폼입니다.
 
-## Structure
+## 프로젝트 구성
 
-- `backend/`: FastAPI API server
-- `frontend/`: Vue dashboard
+- `backend/`: FastAPI 기반 API 서버
+- `frontend/`: Vue 3 + Vite 기반 웹 콘솔
+- `supabase/`: Supabase SQL 스키마
 
-## Fixed Decisions
+## 현재 방향
 
-- Database: Supabase
-- ML model: Logistic Regression
-- Auth: none, local single-user runtime on each computer
+- 데이터베이스: Supabase
+- 동작 방식: 로그인 없이 각자 로컬 PC에서 실행
+- 사용 목적: 광고 운영, 추천 정책 관리, 검색 문서 관리, 시뮬레이션, 업로드, 로그 추적
 
-## Features
+## 주요 기능
 
-- Unified ad, recommendation, and search APIs
-- Hybrid deployment configuration metadata for cloud and on-prem
-- Real-time ML decision scoring for campaign routing
-- Performance and profitability overview dashboard
-- Backend-only Supabase access to avoid exposing DB keys in the browser
-- Alert center and automated operating suggestions
-- Campaign create/update workflow for local operations
-- Scenario simulator for budget and profitability planning
-- Excel upload for campaigns and search documents
-- Search document create/delete management
-- Saved recommendation policy settings
-- Operation log tracking
-- Multi-page frontend: dashboard, operations, data studio
-- Stronger visualizations for campaign and recommendation comparison
+- 광고, 추천, 검색 통합 API
+- 성과 비교와 요약이 가능한 대시보드
+- 캠페인 생성, 상태 변경, 운영 관리
+- 추천 정책 저장
+- 운영 판단 재계산
+- 시나리오 시뮬레이션
+- Excel 업로드
+  - 캠페인 업로드
+  - 검색 문서 업로드
+- 검색 문서 등록 및 삭제
+- 운영 로그 기록
+- 다중 페이지 웹 콘솔
+  - 대시보드
+  - 운영 관리
+  - 데이터 스튜디오
 
-## Supabase Setup
+## Supabase 설정
 
-1. Create a Supabase project.
-2. Run [schema.sql](c:\Users\sunny\Desktop\study\advertise_python_vue\supabase\schema.sql) in the SQL editor.
-3. Copy `backend/.env.example` to `backend/.env`.
-4. Fill `SUPABASE_URL` and `SUPABASE_KEY`.
+1. Supabase 프로젝트를 생성합니다.
+2. [schema.sql](c:\Users\sunny\Desktop\study\advertise_python_vue\supabase\schema.sql)을 SQL Editor에서 실행합니다.
+3. `backend/.env.example`를 복사해 `backend/.env` 파일을 만듭니다.
+4. 아래 값을 입력합니다.
 
-## Run
+```env
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_KEY=your-secret-key
+SUPABASE_SCHEMA=public
+```
 
-### Backend
+## 실행 방법
+
+### 백엔드
 
 ```bash
 cd backend
@@ -49,9 +57,13 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-If `SUPABASE_URL` and `SUPABASE_KEY` are missing, the backend falls back to bundled sample data.
+기본 주소:
+- `http://localhost:8000`
+- `http://localhost:8000/docs`
 
-### Frontend
+`SUPABASE_URL`과 `SUPABASE_KEY`가 없거나 연결이 실패하면 샘플 데이터로 폴백됩니다.
+
+### 프론트엔드
 
 ```bash
 cd frontend
@@ -59,6 +71,42 @@ npm install
 npm run dev
 ```
 
-Frontend default URL: `http://localhost:5173`
+기본 주소:
+- `http://localhost:5173`
 
-Backend default URL: `http://localhost:8000`
+## 업로드 형식
+
+### 캠페인 Excel/CSV
+
+헤더 예시:
+
+```csv
+name,channel,status,goal,budget,roas,ctr,margin,audience_fit
+New Commerce Push,commerce,active,growth,70000,4.6,0.07,0.36,0.82
+```
+
+### 검색 문서 Excel/CSV
+
+헤더 예시:
+
+```csv
+title,description,keywords,score
+Unified bidding guide,How to align bid strategy with profitability,"bidding,profitability,ads",0.91
+```
+
+## git 업로드 전 확인
+
+현재 `.gitignore`에는 아래 항목이 제외되도록 설정되어 있습니다.
+
+- Python 가상환경
+- Node 모듈
+- 빌드 산출물
+- `.env`
+- 캐시 파일
+- 로그 파일
+
+커밋 전 확인:
+
+```bash
+git status
+```

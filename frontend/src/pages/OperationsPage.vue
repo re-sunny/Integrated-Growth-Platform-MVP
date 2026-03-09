@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, reactive } from 'vue'
 
 import { fetchJson } from '../api'
@@ -6,10 +6,8 @@ import { fetchJson } from '../api'
 const state = reactive({
   campaigns: [],
   recommendations: [],
-  policy: null,
   decision: null,
   simulation: null,
-  loading: true,
 })
 
 const campaignForm = reactive({
@@ -53,25 +51,19 @@ const visibleCampaigns = computed(() =>
 )
 
 async function loadPage() {
-  state.loading = true
-  try {
-    const [campaigns, recommendations, policy] = await Promise.all([
-      fetchJson('/campaigns'),
-      fetchJson('/recommendations?limit=6'),
-      fetchJson('/recommendation-policy'),
-    ])
-    state.campaigns = campaigns
-    state.recommendations = recommendations
-    state.policy = policy
-    Object.assign(policyForm, policy)
-    const defaultCampaign = visibleCampaigns.value[0]?.id
-    if (defaultCampaign) {
-      decisionRequest.campaign_id = defaultCampaign
-      simulationForm.campaign_id = defaultCampaign
-      await Promise.all([runDecision(), runSimulation()])
-    }
-  } finally {
-    state.loading = false
+  const [campaigns, recommendations, policy] = await Promise.all([
+    fetchJson('/campaigns'),
+    fetchJson('/recommendations?limit=6'),
+    fetchJson('/recommendation-policy'),
+  ])
+  state.campaigns = campaigns
+  state.recommendations = recommendations
+  Object.assign(policyForm, policy)
+  const defaultCampaign = visibleCampaigns.value[0]?.id
+  if (defaultCampaign) {
+    decisionRequest.campaign_id = defaultCampaign
+    simulationForm.campaign_id = defaultCampaign
+    await Promise.all([runDecision(), runSimulation()])
   }
 }
 
@@ -127,20 +119,29 @@ onMounted(loadPage)
 
 <template>
   <div class="page-stack">
-    <section class="page-hero">
-      <div>
+    <section class="hero-band operations-band">
+      <div class="hero-main">
         <p class="eyebrow">Operations</p>
-        <h2 class="page-title">캠페인과 추천 운영을 실제로 조정하는 관리 화면</h2>
+        <h2 class="page-title">캠페인, 추천 정책, 실행 조건을 조정하는 운영 관리 페이지</h2>
+      </div>
+      <div class="hero-side">
+        <div class="hero-stat">
+          <span>운영 목적</span>
+          <strong>조정과 반영</strong>
+          <p>변경한 설정이 추천 결과와 판단 흐름에 바로 연결됩니다.</p>
+        </div>
       </div>
     </section>
 
-    <section class="visual-grid">
-      <article class="card">
-        <div class="card-head">
-          <h3>캠페인 운영</h3>
-          <span class="chip">생성 및 상태 변경</span>
+    <section class="dashboard-grid">
+      <article class="feature-card feature-card-large">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Campaign Setup</p>
+            <h3>캠페인 운영</h3>
+          </div>
         </div>
-        <div class="campaign-form">
+        <div class="campaign-form luxe">
           <input v-model="campaignForm.name" type="text" placeholder="새 캠페인 이름" />
           <select v-model="campaignForm.channel">
             <option value="search">search</option>
@@ -157,7 +158,7 @@ onMounted(loadPage)
           <button @click="createCampaign">캠페인 추가</button>
         </div>
         <div class="campaign-list" v-if="visibleCampaigns.length">
-          <div v-for="campaign in visibleCampaigns" :key="campaign.id" class="campaign-row">
+          <div v-for="campaign in visibleCampaigns" :key="campaign.id" class="campaign-row editorial">
             <div>
               <strong>{{ campaign.name }}</strong>
               <p>{{ campaign.channel }} / {{ campaign.status }} / 목표 {{ campaign.goal }}</p>
@@ -174,15 +175,19 @@ onMounted(loadPage)
         </div>
       </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h3>추천 정책</h3>
-          <span class="chip chip-alt">저장됨</span>
+      <article class="feature-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Recommendation Policy</p>
+            <h3>추천 정책</h3>
+          </div>
         </div>
-        <div class="policy-form">
-          <label><input v-model="policyForm.prioritize_margin" type="checkbox" /> 마진 우선</label>
-          <label><input v-model="policyForm.prioritize_relevance" type="checkbox" /> 관련도 우선</label>
-          <label><input v-model="policyForm.prioritize_inventory" type="checkbox" /> 재고 우선</label>
+        <div class="policy-grid">
+          <label class="toggle-card"><input v-model="policyForm.prioritize_margin" type="checkbox" /> 마진 우선</label>
+          <label class="toggle-card"><input v-model="policyForm.prioritize_relevance" type="checkbox" /> 관련도 우선</label>
+          <label class="toggle-card"><input v-model="policyForm.prioritize_inventory" type="checkbox" /> 재고 우선</label>
+        </div>
+        <div class="policy-form luxe">
           <label>
             재고 가중치
             <input v-model.number="policyForm.inventory_boost" type="number" step="0.1" min="0" max="2" />
@@ -198,15 +203,15 @@ onMounted(loadPage)
           <button @click="savePolicySettings">정책 저장</button>
         </div>
       </article>
-    </section>
 
-    <section class="visual-grid" v-if="visibleCampaigns.length">
-      <article class="card">
-        <div class="card-head">
-          <h3>운영 판단 설정</h3>
-          <span class="chip chip-warn">조정</span>
+      <article class="feature-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Decision Control</p>
+            <h3>운영 판단 설정</h3>
+          </div>
         </div>
-        <div class="decision-form">
+        <div class="decision-form luxe">
           <label>
             캠페인
             <select v-model="decisionRequest.campaign_id" @change="runDecision">
@@ -226,7 +231,7 @@ onMounted(loadPage)
           </label>
           <button @click="runDecision">판단 다시 계산</button>
         </div>
-        <div v-if="state.decision" class="decision-output">
+        <div v-if="state.decision" class="decision-output statement">
           <strong>현재 운영 조건을 기준으로 결과를 다시 계산했습니다.</strong>
           <p>신뢰도 {{ Math.round(state.decision.confidence * 100) }}%</p>
           <p>예상 ROAS 상승 {{ state.decision.expected_roas_lift }}</p>
@@ -234,12 +239,14 @@ onMounted(loadPage)
         </div>
       </article>
 
-      <article class="card">
-        <div class="card-head">
-          <h3>시나리오 시뮬레이션</h3>
-          <span class="chip">비교 실행</span>
+      <article class="feature-card">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Scenario Lab</p>
+            <h3>시나리오 시뮬레이션</h3>
+          </div>
         </div>
-        <div class="simulation-form">
+        <div class="simulation-form luxe">
           <label>
             캠페인
             <select v-model="simulationForm.campaign_id">
@@ -267,27 +274,13 @@ onMounted(loadPage)
           </label>
           <button @click="runSimulation">시뮬레이션 실행</button>
         </div>
-        <div v-if="state.simulation" class="simulation-output">
+        <div v-if="state.simulation" class="simulation-output statement">
           <strong>{{ state.simulation.summary }}</strong>
           <p>예상 예산 {{ state.simulation.projected_budget }}</p>
           <p>예상 ROAS {{ state.simulation.projected_roas }}</p>
           <p>예상 마진 {{ Math.round(state.simulation.projected_margin * 100) }}%</p>
         </div>
       </article>
-    </section>
-
-    <section class="card" v-if="state.recommendations.length">
-      <div class="card-head">
-        <h3>현재 추천 결과</h3>
-        <span class="chip">적용 결과</span>
-      </div>
-      <div class="recommendations">
-        <div v-for="item in state.recommendations" :key="item.id" class="recommendation-item">
-          <strong>{{ item.title }}</strong>
-          <p>{{ item.category }} / 관련도 {{ Math.round(item.relevance * 100) }}%</p>
-          <span>마진 {{ Math.round(item.margin * 100) }}% / 재고 {{ item.inventory }}</span>
-        </div>
-      </div>
     </section>
   </div>
 </template>
